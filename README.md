@@ -29,7 +29,11 @@ Depo özel olduğu sürece yalnızca depoya erişimi olan ve bilgisayarında git
 
 ## Renkleri değiştirmek
 
-Kurulumda renkleri seçebilirsin. Sonradan değiştirmek için Claude Code'da `/config` yaz ve modun satırlarını bul.
+Mod varsayılan renklerle kurulur. Renkleri seçmek için Claude Code'da şunu yaz:
+
+```
+/plugin configure renkli-mesajlar@renkli-mesajlar
+```
 
 | Ayar | Varsayılan |
 | --- | --- |
