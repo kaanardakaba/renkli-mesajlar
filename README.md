@@ -2,6 +2,8 @@
 
 Claude Code terminalinde senin mesajlarını ve Claude'un yanıtlarını ayrı renklerde gösteren bir mod.
 
+Renkleri kendin seçersin. Varsayılanlar:
+
 - **Senin mesajların:** parlak kırmızı ve kalın yazı, terminalin kendi arka planı
 - **Claude'un yanıtları:** açık lila yazı, çok koyu mor arka plan, turkuaz satır içi kod
 
@@ -27,4 +29,21 @@ Depo özel olduğu sürece yalnızca depoya erişimi olan ve bilgisayarında git
 
 ## Renkleri değiştirmek
 
-Renkler `hooks/register.tsx` dosyasının başında: `PERSON_TEXT`, `REPLY_BACKGROUND`, `REPLY_TEXT` ve `REPLY_CODE`.
+Kurulumda renkleri seçebilirsin. Sonradan değiştirmek için Claude Code'da `/config` yaz ve modun satırlarını bul.
+
+| Ayar | Varsayılan |
+| --- | --- |
+| Senin mesajların: yazı rengi | `kırmızı` |
+| Senin mesajların: arka plan | `yok` |
+| Senin mesajların: kalın yazı | açık |
+| Claude'un yanıtları: yazı rengi | `lila` |
+| Claude'un yanıtları: arka plan | `#1c1628` |
+| Claude'un yanıtları: satır içi kod rengi | `turkuaz` |
+
+Her renk için şunlardan birini yaz:
+
+- Hex kodu: `#ff4d5e`
+- Ad: kırmızı, turuncu, sarı, yeşil, turkuaz, mavi, mor, lila, pembe, beyaz, gri, siyah
+- `yok`: terminalin kendi rengi
+
+Tanınmayan bir değer yazarsan varsayılan renk kullanılır.

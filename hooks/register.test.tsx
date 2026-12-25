@@ -1,5 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
+import { color } from './colors'
 import { blocks, spans } from './markdown'
 
 const REPLY = [
@@ -74,3 +75,45 @@ for (const [kind, drawn] of [['composer', 'selam'], ['peer', 'engine']] as const
     await ui.unmount()
   })
 }
+
+test('a color is read as hex, name or none, else the default', async () => {
+  expect(color('#ABC', 'lila')).toBe('#abc')
+  expect(color(' Kırmızı ', 'lila')).toBe('#ff4d5e')
+  expect(color('SARI', 'lila')).toBe('#ffe066')
+  expect(color('yok', 'lila')).toBe(undefined)
+  expect(color('mavimsi', 'lila')).toBe('#d8c7ff')
+  expect(color(undefined, 'yok')).toBe(undefined)
+})
+
+const CHOSEN = {
+  mesaj_yazi: 'mavi',
+  mesaj_arka_plan: 'siyah',
+  mesaj_kalin: false,
+  yanit_yazi: 'yok',
+  yanit_arka_plan: 'yok',
+}
+
+test("the person's choices are drawn", { options: CHOSEN }, async ($, on) => {
+  const site = { plugin: 'renkli-mesajlar', surface: 'terminal' } as const
+  const mine = await $.ui.mount({
+    ...site,
+    component: 'UserMessage',
+    requestId: 'u1',
+    props: { text: 'selam', origin: { kind: 'composer' }, isExpanded: false },
+  })
+  const line = await mine.find({ type: 'Text', text: /selam/ })
+  expect(line?.props.color).toBe('#6cb6ff')
+  expect(line?.props.bold).toBe(false)
+  expect((await mine.find({ type: 'Box' }))?.props.backgroundColor).toBe('#000000')
+  await mine.unmount()
+
+  const reply = await $.ui.mount({
+    ...site,
+    component: 'AssistantMessage',
+    requestId: 'r1',
+    props: { text: 'merhaba', isFirstOfReply: true },
+  })
+  expect((await reply.find({ type: 'Text', text: /merhaba/ }))?.props.color).toBe(undefined)
+  expect((await reply.find({ type: 'Box' }))?.props.backgroundColor).toBe(undefined)
+  await reply.unmount()
+})

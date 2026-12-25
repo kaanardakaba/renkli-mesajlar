@@ -1,18 +1,17 @@
 import type { Register } from 'claude-code'
 
+import { look } from './colors'
 import { blocks, spans } from './markdown'
 
-// Vivid red for the person's own messages, with no background, so the
-// terminal's shows through.
-const PERSON_TEXT = '#ff4d5e'
-
-// Lilac words on near-black purple for Claude's replies.
-const REPLY_BACKGROUND = '#1c1628'
-const REPLY_TEXT = '#d8c7ff'
-const REPLY_CODE = '#5eead4'
 const LONGEST_DRAWN = 20_000
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
+  const { personText, personBackground, isPersonBold, replyText, replyBackground, replyCode } =
+    look(options)
+  // A prop left out, not one set to undefined, is what means the terminal's own.
+  const ink = (color?: string) => (color === undefined ? {} : { color })
+  const ground = (color?: string) => (color === undefined ? {} : { backgroundColor: color })
+
   on('ui.render', { component: 'AssistantMessage' }, async ($, e, next) => {
     if (e.surface !== 'terminal') {
       return next(e)
@@ -23,18 +22,18 @@ export const register: Register = on => {
 
     if (isSummary || text.length > LONGEST_DRAWN) {
       return (
-        <Box flexDirection="column" backgroundColor={REPLY_BACKGROUND}>
+        <Box flexDirection="column" {...ground(replyBackground)}>
           {await next(e)}
         </Box>
       )
     }
 
     const words = (source: string, isBold = false) => (
-      <Text color={REPLY_TEXT} bold={isBold}>
+      <Text {...ink(replyText)} bold={isBold}>
         {spans(source).map(span => {
           switch (span.kind) {
             case 'code':
-              return <Text color={REPLY_CODE}>{span.text}</Text>
+              return <Text {...ink(replyCode)}>{span.text}</Text>
             case 'bold':
               return <Text bold>{span.text}</Text>
             case 'italic':
@@ -49,9 +48,9 @@ export const register: Register = on => {
     )
 
     return (
-      <Box marginTop={1} backgroundColor={REPLY_BACKGROUND}>
+      <Box marginTop={1} {...ground(replyBackground)}>
         <Box flexShrink={0} width={2}>
-          <Text color={REPLY_TEXT}>{isFirstOfReply ? '⏺' : ' '}</Text>
+          <Text {...ink(replyText)}>{isFirstOfReply ? '⏺' : ' '}</Text>
         </Box>
         <Box flexDirection="column" flexGrow={1} flexShrink={1} rowGap={1}>
           {blocks(text).map(block => {
@@ -68,7 +67,7 @@ export const register: Register = on => {
                     {block.items.map(item => (
                       <Box paddingLeft={Math.min(item.indent, 12)}>
                         <Box flexShrink={0} width={item.marker.length + 1}>
-                          <Text color={REPLY_TEXT}>{item.marker}</Text>
+                          <Text {...ink(replyText)}>{item.marker}</Text>
                         </Box>
                         <Box flexGrow={1} flexShrink={1}>
                           {words(item.text)}
@@ -94,14 +93,14 @@ export const register: Register = on => {
     const { Box, Text } = $.ui.resolve(e)
 
     return (
-      <Box marginTop={1}>
+      <Box marginTop={1} {...ground(personBackground)}>
         <Box flexShrink={0} width={2}>
-          <Text color={PERSON_TEXT} bold>
+          <Text {...ink(personText)} bold={isPersonBold}>
             ❯
           </Text>
         </Box>
         <Box flexGrow={1} flexShrink={1}>
-          <Text color={PERSON_TEXT} bold>
+          <Text {...ink(personText)} bold={isPersonBold}>
             {e.props.text}
           </Text>
         </Box>
