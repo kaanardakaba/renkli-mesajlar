@@ -1,0 +1,5 @@
+{
+  "name": "renkli-mesajlar",
+  "owner": { "name": "kaanardakaba" },
+  "plugins": [{ "name": "renkli-mesajlar", "source": "./" }]
+}
