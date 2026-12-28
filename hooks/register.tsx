@@ -1,9 +1,10 @@
 import type { Register } from 'claude-code'
 
 import { look } from './colors'
-import { blocks, spans } from './markdown'
+import { blocks, printable, spans } from './markdown'
 
 const LONGEST_DRAWN = 20_000
+const LONGEST_HREF = 2048 // the engine refuses a longer one
 
 export const register: Register = (on, options) => {
   const { personText, personBackground, isPersonBold, replyText, replyBackground, replyCode } =
@@ -38,7 +39,7 @@ export const register: Register = (on, options) => {
             ...(span.isItalic && { italic: true }),
             ...(span.isStruck && { strikethrough: true }),
           }
-          const content = href === undefined ? text : <Link href={href} label={text} />
+          const content = href === undefined || href.length > LONGEST_HREF ? text : <Link href={href} label={text} />
 
           return Object.keys(styles).length > 0 ? <Text {...styles}>{content}</Text> : content
         })}
@@ -51,7 +52,7 @@ export const register: Register = (on, options) => {
           <Text {...ink(replyText)}>{isFirstOfReply ? '⏺' : ' '}</Text>
         </Box>
         <Box flexDirection="column" flexGrow={1} flexShrink={1} rowGap={1}>
-          {blocks(text).map(block => {
+          {blocks(printable(text)).map(block => {
             switch (block.kind) {
               case 'raw':
                 return <Markdown text={block.text} />
@@ -99,7 +100,7 @@ export const register: Register = (on, options) => {
         </Box>
         <Box flexGrow={1} flexShrink={1}>
           <Text {...ink(personText)} bold={isPersonBold}>
-            {e.props.text}
+            {printable(e.props.text)}
           </Text>
         </Box>
       </Box>

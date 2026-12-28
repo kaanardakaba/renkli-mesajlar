@@ -31,9 +31,9 @@ const STYLES: Record<string, Style> = {
 
 const FENCE = /^\s*(`{3,}|~{3,})/
 const ITEM = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/
-const HEADING = /^#{1,6}\s+(.*)$/
+const HEADING = /^#{1,6}\s+(.*?)(?:\s+#+)?\s*$/
 const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$/
-const RAW = /^\s*(\||>|<|(-{3,}|\*{3,}|_{3,})\s*$)/
+const RAW = /^\s*(\||>|<|([-*_])(\s*\2){2,}\s*$)/
 
 const at = (pattern: RegExp, text: string, from: number) => {
   pattern.lastIndex = from
@@ -46,6 +46,10 @@ const isSpace = (char: string | undefined) => char === undefined || /\s/.test(ch
 
 // Whether a mark must not touch a word on its outer side, as in `2*3` or `a_b`.
 const isLoneMark = (mark: string) => mark === '*' || mark.startsWith('_')
+
+// Whether stars are part of a path, as in `src/**/*.ts`, and mark nothing.
+const isGlob = (before: string | undefined, after: string | undefined) =>
+  before === '/' && (after === '/' || after === '.')
 
 // Where the content that `mark` opened before `from` ends, or -1.
 function closing(text: string, mark: string, from: number): number {
@@ -73,6 +77,7 @@ function closing(text: string, mark: string, from: number): number {
       run[0] === mark[0] &&
       isLongEnough &&
       !isSpace(text[i - 1]) &&
+      !isGlob(text[i - 1], text[end]) &&
       !(isLoneMark(mark) && isWord(text[end]))
     ) {
       return end - mark.length
@@ -130,6 +135,7 @@ export function spans(text: string, style: Style = {}): Span[] {
       added !== undefined &&
       !unclosed.has(mark) &&
       !isSpace(text[i + mark.length]) &&
+      !isGlob(text[i - 1], text[i + mark.length]) &&
       !(isLoneMark(mark) && isWord(text[i - 1]))
     ) {
       const from = i + mark.length
@@ -155,6 +161,13 @@ export function spans(text: string, style: Style = {}): Span[] {
 // Whether a line after a blank one is indented enough to belong to the item.
 const isWithin = (line: string, item?: { indent: number }) =>
   item !== undefined && line.search(/\S/) >= item.indent + 2
+
+// The text without what a drawing may not hold: escape sequences and control
+// characters other than tabs and line ends.
+export const printable = (text: string) =>
+  text
+    .replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, '')
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g, '')
 
 export function blocks(source: string): Block[] {
   const out: Block[] = []
@@ -187,12 +200,17 @@ export function blocks(source: string): Block[] {
       continue
     }
     const heading = HEADING.exec(line)
-    const item = ITEM.exec(line)
+    const marked = ITEM.exec(line)
+    // As in markdown, a number inside a paragraph starts a list only from 1.
+    const number = /^\d+/.exec(marked?.[2] ?? '')?.[0]
+    const isProse =
+      isOpen && last?.kind === 'paragraph' && number !== undefined && number !== '1'
+    const item = isProse ? null : marked
 
     if (heading) {
       out.push({ kind: 'heading', text: heading[1] ?? '' })
       isOpen = false
-    } else if (isOpen && last?.kind === 'raw') {
+    } else if (isOpen && last?.kind === 'raw' && !item) {
       last.text += `\n${line}`
     } else if (RAW.test(line) || (line.includes('|') && TABLE_RULE.test(lines[index + 1] ?? ''))) {
       out.push({ kind: 'raw', text: line })

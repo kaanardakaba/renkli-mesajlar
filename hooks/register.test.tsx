@@ -72,6 +72,46 @@ test('styles, file links and item paragraphs are drawn', async $ => {
   await ui.unmount()
 })
 
+// The engine refuses a tree with these, and would then draw the message itself.
+const REFUSED: [name: string, text: string, drawn: string][] = [
+  ['terminal colors', 'selam \u001b[31mkırmızı\u001b[0m', 'selam kırmızı'],
+  ['control characters', 'selam\u0007\u0000\u009b', 'selam'],
+]
+
+for (const component of ['AssistantMessage', 'UserMessage'] as const) {
+  for (const [name, text, drawn] of REFUSED) {
+    test(`${component}: ${name} are left out`, async $ => {
+      const site = { plugin: 'renkli-mesajlar', requestId: 'c1', surface: 'terminal' } as const
+      const ui =
+        component === 'UserMessage'
+          ? await $.ui.mount({
+              ...site,
+              component,
+              props: { text, origin: { kind: 'composer' }, isExpanded: false },
+            })
+          : await $.ui.mount({ ...site, component, props: { text, isFirstOfReply: true } })
+
+      const line = await ui.find({ type: 'Text', text: /selam/ })
+      expect(line?.text).toBe(drawn)
+      await ui.unmount()
+    })
+  }
+}
+
+test('a link too long for the engine is drawn as its text', async $ => {
+  const ui = await $.ui.mount({
+    plugin: 'renkli-mesajlar',
+    component: 'AssistantMessage',
+    requestId: 'r1',
+    surface: 'terminal',
+    props: { text: `bak: [bağ](https://example.com/${'x'.repeat(3000)})`, isFirstOfReply: true },
+  })
+  const line = await ui.find({ type: 'Text', text: /bak/ })
+  expect(line?.text).toBe('bak: bağ')
+  expect(line?.props.color).toBe('#d8c7ff')
+  await ui.unmount()
+})
+
 for (const [kind, drawn] of [['composer', 'selam'], ['peer', 'engine']] as const) {
   test(`a ${kind} message is drawn as ${drawn}`, async ($, on) => {
     on('ui.render', ($, e) => {

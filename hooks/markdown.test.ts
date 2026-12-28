@@ -37,6 +37,8 @@ const SPANS: [name: string, source: string, drawn: string][] = [
   ['stars in code', '`**a**`', 'code:**a**'],
   ['names with underscores', 'snake_case_ad, çok_güzel_ad', 'snake_case_ad, çok_güzel_ad'],
   ['a bare URL', 'https://x.com/_a_/b', 'https://x.com/_a_/b'],
+  ['file globs', 'src/**/*.ts ve lib/**/*.js, a/*.ts, b/*.js', 'src/**/*.ts ve lib/**/*.js, a/*.ts, b/*.js'],
+  ['bold words around a slash', '**Evet**/**Hayır**', 'bold:Evet | / | bold:Hayır'],
   ['lone marks', '2 * 3 * 4, *.ts ve *.js, ~5, **açık', '2 * 3 * 4, *.ts ve *.js, ~5, **açık'],
 ]
 
@@ -78,5 +80,25 @@ test('blocks: an indented paragraph stays in its list item', async () => {
       ],
     },
     { kind: 'paragraph', text: 'son' },
+  ])
+})
+
+test('blocks: a year that starts a line of a paragraph is no list', async () => {
+  const text = 'Bu özellik\n2026. yılda çıktı'
+  expect(blocks(text)).toEqual([{ kind: 'paragraph', text }])
+})
+
+test('blocks: a rule with spaces is a rule', async () => {
+  expect(blocks('* * *')).toEqual([{ kind: 'raw', text: '* * *' }])
+})
+
+test('blocks: a list item ends the quote above it', async () => {
+  expect(blocks('> q\n- a').map(b => b.kind)).toEqual(['raw', 'list'])
+})
+
+test('blocks: the hashes that close a heading are dropped', async () => {
+  expect(blocks('## C# nedir ##\n# C#')).toEqual([
+    { kind: 'heading', text: 'C# nedir' },
+    { kind: 'heading', text: 'C#' },
   ])
 })

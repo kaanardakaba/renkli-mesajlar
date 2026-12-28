@@ -51,3 +51,14 @@ Her renk için şunlardan birini yaz:
 - `yok`: terminalin kendi rengi
 
 Tanınmayan bir değer yazarsan varsayılan renk kullanılır.
+
+## Geliştirme
+
+Depo klasöründe:
+
+```
+claude plugin validate .
+claude plugin test .
+```
+
+`main` dalına her gönderimde ve her pull request'te aynı ikisi GitHub Actions'ta çalışır.
