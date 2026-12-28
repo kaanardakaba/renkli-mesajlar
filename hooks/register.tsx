@@ -49,7 +49,7 @@ export const register: Register = (on, options) => {
     return (
       <Box marginTop={1} {...ground(replyBackground)}>
         <Box flexShrink={0} width={2}>
-          <Text {...ink(replyText)}>{isFirstOfReply ? '⏺' : ' '}</Text>
+          <Text {...ink(replyText)}>{isFirstOfReply ? '•' : ' '}</Text>
         </Box>
         <Box flexDirection="column" flexGrow={1} flexShrink={1} rowGap={1}>
           {blocks(printable(text)).map(block => {
@@ -95,7 +95,7 @@ export const register: Register = (on, options) => {
       <Box marginTop={1} {...ground(personBackground)}>
         <Box flexShrink={0} width={2}>
           <Text {...ink(personText)} bold={isPersonBold}>
-            ❯
+            {'>'}
           </Text>
         </Box>
         <Box flexGrow={1} flexShrink={1}>

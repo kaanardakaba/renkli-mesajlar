@@ -1,6 +1,6 @@
 {
   "name": "renkli-mesajlar",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Shows your messages and Claude's replies in separate colors in the Claude Code terminal",
   "author": {
     "name": "kaanardakaba"

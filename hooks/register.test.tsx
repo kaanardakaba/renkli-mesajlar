@@ -144,6 +144,26 @@ test('a color is read as hex, name or none, else the default', async () => {
   expect(color(undefined, 'yok')).toBe(undefined)
 })
 
+// Many terminal fonts lack the likes of ❯ and ⏺, and show a question mark.
+test('the marks beside messages are ones every terminal font has', async $ => {
+  const site = { plugin: 'renkli-mesajlar', requestId: 'm1', surface: 'terminal' } as const
+  const mine = await $.ui.mount({
+    ...site,
+    component: 'UserMessage',
+    props: { text: 'selam', origin: { kind: 'composer' }, isExpanded: false },
+  })
+  expect((await mine.find({ type: 'Text' }))?.text).toBe('>')
+  await mine.unmount()
+
+  const reply = await $.ui.mount({
+    ...site,
+    component: 'AssistantMessage',
+    props: { text: 'merhaba', isFirstOfReply: true },
+  })
+  expect((await reply.find({ type: 'Text' }))?.text).toBe('•')
+  await reply.unmount()
+})
+
 test('a color name is read in English too, in any case', async () => {
   expect(color('red', 'lilac')).toBe('#ff4d5e')
   expect(color('PINK', 'lilac')).toBe('#ff8ad8')
