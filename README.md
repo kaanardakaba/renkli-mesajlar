@@ -1,64 +1,68 @@
 # renkli-mesajlar
 
-Claude Code terminalinde senin mesajlarını ve Claude'un yanıtlarını ayrı renklerde gösteren bir mod.
+[Türkçe](README.tr.md)
 
-Renkleri kendin seçersin. Varsayılanlar:
+A mod that shows your messages and Claude's replies in separate colors in the Claude Code terminal. The name is Turkish for "colorful messages".
 
-- **Senin mesajların:** parlak kırmızı ve kalın yazı, terminalin kendi arka planı
-- **Claude'un yanıtları:** açık lila yazı, çok koyu mor arka plan, turkuaz satır içi kod
+You choose the colors. The defaults:
 
-Yalnızca görüntüyü değiştirir, mesajların içeriğine dokunmaz. Kod blokları, tablolar ve alıntılar Claude Code'un kendi renkleriyle çizilir. Masaüstü uygulamasında ve editörlerde bir şey değiştirmez.
+- **Your messages:** bright red, bold text on the terminal's own background
+- **Claude's replies:** light lilac text on a very dark purple background, with turquoise inline code
 
-## Kurulum
+It changes only how messages look, never what they say. Code blocks, tables and quotes are drawn in Claude Code's own colors. It changes nothing in the desktop app or in editors.
 
-Terminaldeki bir Claude Code oturumunda:
+## Install
+
+In a Claude Code session in the terminal:
 
 ```
 /plugin install renkli-mesajlar --marketplace kaanardakaba/renkli-mesajlar
 ```
 
-Marketplace eklensin mi diye sorunca `y` de, sonra kapsamı seç.
+Answer `y` when it asks whether to add the marketplace, then pick a scope.
 
-Kabuktan:
+From a shell:
 
 ```
 claude plugin install renkli-mesajlar --marketplace kaanardakaba/renkli-mesajlar
 ```
 
-Depo özel olduğu sürece yalnızca depoya erişimi olan ve bilgisayarında github.com için git kimliği ayarlı kişiler kurabilir.
+## Change the colors
 
-## Renkleri değiştirmek
-
-Mod varsayılan renklerle kurulur. Renkleri seçmek için Claude Code'da şunu yaz:
+The mod installs with the default colors. To choose your own, type this in Claude Code:
 
 ```
 /plugin configure renkli-mesajlar@renkli-mesajlar
 ```
 
-| Ayar | Varsayılan |
+| Setting | Default |
 | --- | --- |
-| Senin mesajların: yazı rengi | `kırmızı` |
-| Senin mesajların: arka plan | `yok` |
-| Senin mesajların: kalın yazı | açık |
-| Claude'un yanıtları: yazı rengi | `lila` |
-| Claude'un yanıtları: arka plan | `#1c1628` |
-| Claude'un yanıtları: satır içi kod rengi | `turkuaz` |
+| Your messages: text color | `red` |
+| Your messages: background | `none` |
+| Your messages: bold | on |
+| Claude's replies: text color | `lilac` |
+| Claude's replies: background | `#1c1628` |
+| Claude's replies: inline code color | `turquoise` |
 
-Her renk için şunlardan birini yaz:
+For each color, write one of these:
 
-- Hex kodu: `#ff4d5e`
-- Ad: kırmızı, turuncu, sarı, yeşil, turkuaz, mavi, mor, lila, pembe, beyaz, gri, siyah
-- `yok`: terminalin kendi rengi
+- A hex code: `#ff4d5e`
+- A name: red, orange, yellow, green, turquoise, blue, purple, lilac, pink, white, gray, black (the Turkish names work too)
+- `none`: the terminal's own color
 
-Tanınmayan bir değer yazarsan varsayılan renk kullanılır.
+If the mod does not recognize a value, it uses the default color.
 
-## Geliştirme
+## Development
 
-Depo klasöründe:
+In the repository folder:
 
 ```
 claude plugin validate .
 claude plugin test .
 ```
 
-`main` dalına her gönderimde ve her pull request'te aynı ikisi GitHub Actions'ta çalışır.
+GitHub Actions runs the same two on every push to `main` and on every pull request.
+
+## License
+
+[MIT](LICENSE)

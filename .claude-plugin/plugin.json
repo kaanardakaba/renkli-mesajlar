@@ -1,46 +1,47 @@
 {
   "name": "renkli-mesajlar",
-  "version": "0.2.2",
-  "description": "Claude Code terminalinde senin mesajlarını ve Claude'un yanıtlarını ayrı renklerde gösterir",
+  "version": "0.3.0",
+  "description": "Shows your messages and Claude's replies in separate colors in the Claude Code terminal",
   "author": {
     "name": "kaanardakaba"
   },
+  "license": "MIT",
   "userConfig": {
     "mesaj_yazi": {
       "type": "string",
-      "title": "Senin mesajların: yazı rengi",
-      "description": "Hex kodu (#ff4d5e) veya ad: kırmızı, turuncu, sarı, yeşil, turkuaz, mavi, mor, lila, pembe, beyaz, gri, siyah. 'yok' yazarsan terminalin yazı rengi kalır.",
-      "default": "kırmızı"
+      "title": "Your messages: text color",
+      "description": "Hex code (#ff4d5e) or a name: red, orange, yellow, green, turquoise, blue, purple, lilac, pink, white, gray, black. 'none' keeps the terminal's own text color.",
+      "default": "red"
     },
     "mesaj_arka_plan": {
       "type": "string",
-      "title": "Senin mesajların: arka plan",
-      "description": "Hex kodu (#ff4d5e) veya ad: kırmızı, turuncu, sarı, yeşil, turkuaz, mavi, mor, lila, pembe, beyaz, gri, siyah. 'yok' yazarsan terminalin arka planı görünür.",
-      "default": "yok"
+      "title": "Your messages: background",
+      "description": "Hex code (#ff4d5e) or a name: red, orange, yellow, green, turquoise, blue, purple, lilac, pink, white, gray, black. 'none' shows the terminal's own background.",
+      "default": "none"
     },
     "mesaj_kalin": {
       "type": "boolean",
-      "title": "Senin mesajların: kalın yazı",
-      "description": "Kendi mesajların kalın yazılsın mı",
+      "title": "Your messages: bold",
+      "description": "Whether your own messages are bold",
       "default": true
     },
     "yanit_yazi": {
       "type": "string",
-      "title": "Claude'un yanıtları: yazı rengi",
-      "description": "Hex kodu (#ff4d5e) veya ad: kırmızı, turuncu, sarı, yeşil, turkuaz, mavi, mor, lila, pembe, beyaz, gri, siyah. 'yok' yazarsan terminalin yazı rengi kalır.",
-      "default": "lila"
+      "title": "Claude's replies: text color",
+      "description": "Hex code (#ff4d5e) or a name: red, orange, yellow, green, turquoise, blue, purple, lilac, pink, white, gray, black. 'none' keeps the terminal's own text color.",
+      "default": "lilac"
     },
     "yanit_arka_plan": {
       "type": "string",
-      "title": "Claude'un yanıtları: arka plan",
-      "description": "Hex kodu (#ff4d5e) veya ad: kırmızı, turuncu, sarı, yeşil, turkuaz, mavi, mor, lila, pembe, beyaz, gri, siyah. 'yok' yazarsan terminalin arka planı görünür.",
+      "title": "Claude's replies: background",
+      "description": "Hex code (#ff4d5e) or a name: red, orange, yellow, green, turquoise, blue, purple, lilac, pink, white, gray, black. 'none' shows the terminal's own background.",
       "default": "#1c1628"
     },
     "yanit_kod": {
       "type": "string",
-      "title": "Claude'un yanıtları: satır içi kod rengi",
-      "description": "Hex kodu (#ff4d5e) veya ad: kırmızı, turuncu, sarı, yeşil, turkuaz, mavi, mor, lila, pembe, beyaz, gri, siyah. 'yok' yazarsan terminalin yazı rengi kalır.",
-      "default": "turkuaz"
+      "title": "Claude's replies: inline code color",
+      "description": "Hex code (#ff4d5e) or a name: red, orange, yellow, green, turquoise, blue, purple, lilac, pink, white, gray, black. 'none' keeps the terminal's own text color.",
+      "default": "turquoise"
     }
   }
 }

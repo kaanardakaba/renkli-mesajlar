@@ -144,6 +144,14 @@ test('a color is read as hex, name or none, else the default', async () => {
   expect(color(undefined, 'yok')).toBe(undefined)
 })
 
+test('a color name is read in English too, in any case', async () => {
+  expect(color('red', 'lilac')).toBe('#ff4d5e')
+  expect(color('PINK', 'lilac')).toBe('#ff8ad8')
+  expect(color('Grey', 'lilac')).toBe(color('gri', 'lilac'))
+  expect(color('NONE', 'lilac')).toBe(undefined)
+  expect(color('bluish', 'lilac')).toBe('#d8c7ff')
+})
+
 const CHOSEN = {
   mesaj_yazi: 'mavi',
   mesaj_arka_plan: 'siyah',
