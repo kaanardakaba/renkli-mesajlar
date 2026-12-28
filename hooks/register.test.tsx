@@ -53,6 +53,25 @@ test('a reply is drawn in its own colors', async ($, on) => {
   await ui.unmount()
 })
 
+test('styles, file links and item paragraphs are drawn', async $ => {
+  const ui = await $.ui.mount({
+    plugin: 'renkli-mesajlar',
+    component: 'AssistantMessage',
+    requestId: 'r1',
+    surface: 'terminal',
+    props: { text: '***ki*** ~~us~~ **`kod`** [f](src/a.ts:3)\n\n- bir\n\n  devam', isFirstOfReply: true },
+  })
+
+  const both = await ui.find({ type: 'Text', text: /^ki$/ })
+  expect(both?.props.bold).toBe(true)
+  expect(both?.props.italic).toBe(true)
+  expect((await ui.find({ type: 'Text', text: /^us$/ }))?.props.strikethrough).toBe(true)
+  expect((await ui.find({ type: 'Text', text: /^kod$/ }))?.props.color).toBe('#5eead4')
+  expect((await ui.find({ type: 'Link' }))?.props.href).toBe('src/a.ts:3')
+  expect((await ui.find({ type: 'Text', text: /^devam$/ }))?.props.color).toBe('#d8c7ff')
+  await ui.unmount()
+})
+
 for (const [kind, drawn] of [['composer', 'selam'], ['peer', 'engine']] as const) {
   test(`a ${kind} message is drawn as ${drawn}`, async ($, on) => {
     on('ui.render', ($, e) => {

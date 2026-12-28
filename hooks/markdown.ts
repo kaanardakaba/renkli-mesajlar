@@ -1,8 +1,8 @@
 // The small part of markdown the mod colors itself. Whatever it does not know
 // (code fences, tables, quotes) is a `raw` block, drawn by the engine.
-export type Span =
-  | { kind: 'text' | 'bold' | 'italic' | 'code'; text: string }
-  | { kind: 'link'; text: string; href: string }
+type Style = { isBold?: true; isItalic?: true; isStruck?: true; href?: string }
+
+export type Span = Style & { text: string; isCode?: true }
 
 export type Block =
   | { kind: 'raw'; text: string }
@@ -10,40 +10,151 @@ export type Block =
   | { kind: 'paragraph'; text: string }
   | { kind: 'list'; items: { indent: number; marker: string; text: string }[] }
 
-const SPAN =
-  /`([^`\n]+)`|\*\*(.+?)\*\*|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(?<![\w*])\*([^\s*][^*\n]*)\*(?![\w*])/g
+// What starts at one place in a line. Each is sticky: `at` sets where.
+const ESCAPE = /\\([!-/:-@[-`{-~])/y
+const CODE = /(`+)(?!`)([\s\S]*?[^`])\1(?!`)/y
+const TICKS = /`+/y
+const LINK =
+  /\[((?:`[^`]*`|\\.|[^[\]`\\])+)\]\(((?:\\.|[^\s()\\]|\([^\s()]*\))+)(?:\s+"[^"]*")?\)/y
+const URL_TEXT = /https?:\/\/[^\s<>)`*]*[^\s<>)`*_~]/y
+const MARKS = /\*+|_+|~+/y
+
+const STYLES: Record<string, Style> = {
+  '*': { isItalic: true },
+  _: { isItalic: true },
+  '**': { isBold: true },
+  __: { isBold: true },
+  '***': { isBold: true, isItalic: true },
+  ___: { isBold: true, isItalic: true },
+  '~~': { isStruck: true },
+}
+
 const FENCE = /^\s*(`{3,}|~{3,})/
 const ITEM = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/
 const HEADING = /^#{1,6}\s+(.*)$/
+const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$/
 const RAW = /^\s*(\||>|<|(-{3,}|\*{3,}|_{3,})\s*$)/
 
-export function spans(text: string): Span[] {
+const at = (pattern: RegExp, text: string, from: number) => {
+  pattern.lastIndex = from
+
+  return pattern.exec(text)
+}
+
+const isWord = (char: string | undefined) => char !== undefined && /[\p{L}\p{N}]/u.test(char)
+const isSpace = (char: string | undefined) => char === undefined || /\s/.test(char)
+
+// Whether a mark must not touch a word on its outer side, as in `2*3` or `a_b`.
+const isLoneMark = (mark: string) => mark === '*' || mark.startsWith('_')
+
+// Where the content that `mark` opened before `from` ends, or -1.
+function closing(text: string, mark: string, from: number): number {
+  let i = from
+
+  while (i < text.length) {
+    const skipped =
+      at(ESCAPE, text, i) ?? at(CODE, text, i) ?? at(TICKS, text, i) ?? at(URL_TEXT, text, i)
+
+    if (skipped) {
+      i += skipped[0].length
+      continue
+    }
+    const run = at(MARKS, text, i)?.[0]
+
+    if (run === undefined) {
+      i += 1
+      continue
+    }
+    const end = i + run.length
+    // A run of three also closes a mark inside this one: `**a *b***`.
+    const isLongEnough = run.length === mark.length || (run.length === 3 && mark.length < 3)
+
+    if (
+      run[0] === mark[0] &&
+      isLongEnough &&
+      !isSpace(text[i - 1]) &&
+      !(isLoneMark(mark) && isWord(text[end]))
+    ) {
+      return end - mark.length
+    }
+    i = end
+  }
+
+  return -1
+}
+
+export function spans(text: string, style: Style = {}): Span[] {
   const out: Span[] = []
-  let from = 0
+  const unclosed = new Set<string>() // marks with no end ahead, not looked for again
+  let plain = ''
+  let i = 0
 
-  for (const m of text.matchAll(SPAN)) {
-    if (m.index > from) {
-      out.push({ kind: 'text', text: text.slice(from, m.index) })
+  const flush = () => {
+    if (plain !== '') {
+      out.push({ ...style, text: plain })
+      plain = ''
     }
-
-    if (m[1] !== undefined) {
-      out.push({ kind: 'code', text: m[1] })
-    } else if (m[2] !== undefined) {
-      out.push({ kind: 'bold', text: m[2].replace(/`/g, '') })
-    } else if (m[3] !== undefined && m[4] !== undefined) {
-      out.push({ kind: 'link', text: m[3], href: m[4] })
-    } else if (m[5] !== undefined) {
-      out.push({ kind: 'italic', text: m[5] })
-    }
-    from = m.index + m[0].length
   }
 
-  if (from < text.length) {
-    out.push({ kind: 'text', text: text.slice(from) })
+  while (i < text.length) {
+    const escape = at(ESCAPE, text, i)
+
+    if (escape) {
+      plain += escape[1]
+      i += escape[0].length
+      continue
+    }
+    const code = at(CODE, text, i)
+
+    if (code) {
+      flush()
+      // One space on each side only keeps the backticks apart.
+      out.push({ ...style, isCode: true, text: (code[2] ?? '').replace(/^ (.*\S.*) $/s, '$1') })
+      i += code[0].length
+      continue
+    }
+    const link = at(LINK, text, i)
+
+    if (link) {
+      flush()
+      const href = (link[2] ?? '').replace(/\\([()])/g, '$1')
+      out.push(...spans(link[1] ?? '', { ...style, href }))
+      i += link[0].length
+      continue
+    }
+    const mark = at(MARKS, text, i)?.[0]
+    const added = mark === undefined ? undefined : STYLES[mark]
+
+    if (
+      mark !== undefined &&
+      added !== undefined &&
+      !unclosed.has(mark) &&
+      !isSpace(text[i + mark.length]) &&
+      !(isLoneMark(mark) && isWord(text[i - 1]))
+    ) {
+      const from = i + mark.length
+      const end = closing(text, mark, from)
+
+      if (end !== -1) {
+        flush()
+        out.push(...spans(text.slice(from, end), { ...style, ...added }))
+        i = end + mark.length
+        continue
+      }
+      unclosed.add(mark)
+    }
+    const kept = mark ?? (at(TICKS, text, i) ?? at(URL_TEXT, text, i))?.[0] ?? text.charAt(i)
+    plain += kept
+    i += kept.length
   }
+  flush()
 
   return out
 }
+
+// Whether a line after a blank one is indented enough to belong to the item.
+const isWithin = (line: string, item?: { indent: number }) =>
+  item !== undefined && line.search(/\S/) >= item.indent + 2
 
 export function blocks(source: string): Block[] {
   const out: Block[] = []
@@ -51,7 +162,7 @@ export function blocks(source: string): Block[] {
   let isOpen = false // whether the next line may join the last block
   let fence: string | null = null
 
-  for (const line of lines) {
+  for (const [index, line] of lines.entries()) {
     const last = out.at(-1)
 
     if (fence !== null && last?.kind === 'raw') {
@@ -83,7 +194,7 @@ export function blocks(source: string): Block[] {
       isOpen = false
     } else if (isOpen && last?.kind === 'raw') {
       last.text += `\n${line}`
-    } else if (RAW.test(line)) {
+    } else if (RAW.test(line) || (line.includes('|') && TABLE_RULE.test(lines[index + 1] ?? ''))) {
       out.push({ kind: 'raw', text: line })
       isOpen = true
     } else if (item) {
@@ -105,6 +216,13 @@ export function blocks(source: string): Block[] {
       if (tail) {
         tail.text += `\n${line.trim()}`
       }
+    } else if (last?.kind === 'list' && isWithin(line, last.items.at(-1))) {
+      const tail = last.items.at(-1)
+
+      if (tail) {
+        tail.text += `\n\n${line.trim()}`
+      }
+      isOpen = true
     } else if (isOpen && last?.kind === 'paragraph') {
       last.text += `\n${line}`
     } else {
