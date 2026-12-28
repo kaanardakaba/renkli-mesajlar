@@ -4,6 +4,8 @@
 
 Claude Code terminalinde senin mesajlarını ve Claude'un yanıtlarını ayrı renklerde gösteren bir mod.
 
+![Claude Code sohbeti: senin mesajların kırmızı, Claude’un yanıtları koyu mor üstünde lila](assets/screenshot.png)
+
 Renkleri kendin seçersin. Varsayılanlar:
 
 - **Senin mesajların:** parlak kırmızı ve kalın yazı, terminalin kendi arka planı

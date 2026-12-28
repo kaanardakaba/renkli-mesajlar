@@ -4,6 +4,8 @@
 
 A mod that shows your messages and Claude's replies in separate colors in the Claude Code terminal. The name is Turkish for "colorful messages".
 
+![A Claude Code chat with the person's messages in red and Claude's replies in lilac on dark purple](assets/screenshot.png)
+
 You choose the colors. The defaults:
 
 - **Your messages:** bright red, bold text on the terminal's own background
